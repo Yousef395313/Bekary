@@ -101,6 +101,15 @@ export function Navbar() {
           >
             {t("nav.catering")}
           </Link>
+          <Link
+            href="/find-us"
+            className={cn(
+              "text-sm font-medium transition-colors hover:text-primary",
+              location === "/find-us" ? "text-primary" : "text-foreground/80"
+            )}
+          >
+            {t("findUs.navLabel")}
+          </Link>
         </nav>
 
         <div className="flex items-center gap-3">
@@ -210,6 +219,15 @@ export function Navbar() {
               )}
             >
               {t("nav.cateringOrders")}
+            </Link>
+            <Link
+              href="/find-us"
+              className={cn(
+                "text-lg font-medium p-2 rounded-md",
+                location === "/find-us" ? "bg-muted text-primary" : "text-foreground"
+              )}
+            >
+              {t("findUs.navLabel")}
             </Link>
 
             {/* Mobile Language Switcher */}

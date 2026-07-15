@@ -7,6 +7,7 @@ import MenuItemDetail from "@/pages/menu/[id]";
 import Cart from "@/pages/cart";
 import Order from "@/pages/order";
 import OrderConfirmation from "@/pages/order-confirmation";
+import FindUs from "@/pages/find-us";
 import NotFound from "@/pages/not-found";
 
 export function Router() {
@@ -20,6 +21,7 @@ export function Router() {
         <Route path="/cart" component={Cart} />
         <Route path="/order" component={Order} />
         <Route path="/order/confirmation" component={OrderConfirmation} />
+        <Route path="/find-us" component={FindUs} />
         <Route component={NotFound} />
       </Switch>
     </AppLayout>
