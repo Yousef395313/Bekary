@@ -200,6 +200,22 @@ const fr = {
     de: "Deutsch",
     fr: "Français",
   },
+  payment: {
+    success: {
+      title: "Paiement réussi !",
+      subtitle: "Merci pour votre commande",
+      message: "Votre paiement a été traité avec succès. Nous commençons immédiatement la préparation de votre commande — fraîche de notre four à votre porte.",
+      backToMenu: "Parcourir le menu",
+      backToHome: "Retour à l'accueil",
+    },
+    failure: {
+      title: "Paiement échoué",
+      subtitle: "Une erreur s'est produite",
+      message: "Nous n'avons pas pu traiter votre paiement. Votre panier est sauvegardé — veuillez réessayer ou contactez-nous si le problème persiste.",
+      tryAgain: "Réessayer",
+      backToHome: "Retour à l'accueil",
+    },
+  },
   menuItems: {
     item1name: "Pain au Levain Héritage",
     item1desc: "Un pain au levain à longue fermentation, préparé avec un levain centenaire et du blé complet moulu sur pierre. Croûte épaisse, mie alvéolée, saveur complexe et acidulée.",

@@ -200,6 +200,22 @@ const de = {
     de: "Deutsch",
     fr: "Français",
   },
+  payment: {
+    success: {
+      title: "Zahlung erfolgreich!",
+      subtitle: "Vielen Dank für Ihre Bestellung",
+      message: "Ihre Zahlung wurde erfolgreich verarbeitet. Wir beginnen sofort mit der Zubereitung Ihrer Bestellung — frisch aus unserem Ofen zu Ihrer Tür.",
+      backToMenu: "Menü durchsuchen",
+      backToHome: "Zur Startseite",
+    },
+    failure: {
+      title: "Zahlung fehlgeschlagen",
+      subtitle: "Etwas ist schiefgelaufen",
+      message: "Wir konnten Ihre Zahlung nicht verarbeiten. Ihr Warenkorb ist gespeichert — bitte versuchen Sie es erneut oder kontaktieren Sie uns.",
+      tryAgain: "Erneut versuchen",
+      backToHome: "Zur Startseite",
+    },
+  },
   menuItems: {
     item1name: "Traditioneller Sauerteiglaib",
     item1desc: "Ein lang fermentierter Sauerteig aus 100 Jahre altem Anstellgut und steingemahlenem Vollweizen. Kräftige Kruste, offene Krume, komplexe Würze.",

@@ -1,9 +1,10 @@
+import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useCart } from "@/context/cart-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/utils";
-import { Minus, Plus, Trash2, ArrowRight, ShoppingBag } from "lucide-react";
+import { Minus, Plus, Trash2, ArrowRight, ShoppingBag, AlertCircle, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 
@@ -11,6 +12,40 @@ export default function Cart() {
   const { items, updateQuantity, removeItem, subtotal, itemCount } = useCart();
   const [, setLocation] = useLocation();
   const { t } = useTranslation();
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+
+  const handleCheckout = async () => {
+    setIsCheckingOut(true);
+    setCheckoutError(null);
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: items.map((i) => ({
+            menuItemId: i.menuItemId,
+            name: i.name,
+            price: i.price,
+            quantity: i.quantity,
+          })),
+          successUrl: `${window.location.origin}/payment/success`,
+          failureUrl: `${window.location.origin}/payment/failure`,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error ?? t("cart.checkoutError"));
+      }
+
+      window.location.href = data.checkoutUrl;
+    } catch (err) {
+      setCheckoutError(err instanceof Error ? err.message : t("cart.checkoutError"));
+      setIsCheckingOut(false);
+    }
+  };
 
   if (items.length === 0) {
     return (
@@ -141,13 +176,30 @@ export default function Cart() {
                   </span>
                 </div>
                 
+                {checkoutError && (
+                  <div className="flex items-start gap-2 text-destructive text-sm mb-4 bg-destructive/10 rounded-lg p-3">
+                    <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
+                    <span>{checkoutError}</span>
+                  </div>
+                )}
+
                 <Button 
                   size="lg" 
                   className="w-full h-14 text-lg rounded-xl shadow-md group"
-                  onClick={() => setLocation("/order")}
+                  onClick={handleCheckout}
+                  disabled={isCheckingOut}
                 >
-                  {t("cart.proceedToCheckout")}
-                  <ArrowRight className="ms-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                  {isCheckingOut ? (
+                    <>
+                      <Loader2 className="me-2 h-5 w-5 animate-spin" />
+                      {t("cart.preparingCheckout")}
+                    </>
+                  ) : (
+                    <>
+                      {t("cart.proceedToCheckout")}
+                      <ArrowRight className="ms-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                    </>
+                  )}
                 </Button>
                 
                 <p className="text-center text-xs text-muted-foreground mt-4">

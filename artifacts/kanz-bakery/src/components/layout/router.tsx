@@ -8,6 +8,8 @@ import Cart from "@/pages/cart";
 import Order from "@/pages/order";
 import OrderConfirmation from "@/pages/order-confirmation";
 import FindUs from "@/pages/find-us";
+import PaymentSuccess from "@/pages/payment-success";
+import PaymentFailure from "@/pages/payment-failure";
 import NotFound from "@/pages/not-found";
 
 export function Router() {
@@ -22,6 +24,8 @@ export function Router() {
         <Route path="/order" component={Order} />
         <Route path="/order/confirmation" component={OrderConfirmation} />
         <Route path="/find-us" component={FindUs} />
+        <Route path="/payment/success" component={PaymentSuccess} />
+        <Route path="/payment/failure" component={PaymentFailure} />
         <Route component={NotFound} />
       </Switch>
     </AppLayout>

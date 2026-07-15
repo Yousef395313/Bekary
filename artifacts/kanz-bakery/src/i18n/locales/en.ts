@@ -200,6 +200,22 @@ const en = {
     de: "Deutsch",
     fr: "Français",
   },
+  payment: {
+    success: {
+      title: "Payment Successful!",
+      subtitle: "Thank you for your order",
+      message: "Your payment was processed successfully. We'll start preparing your order right away — fresh from our oven to your door.",
+      backToMenu: "Browse Menu",
+      backToHome: "Back to Home",
+    },
+    failure: {
+      title: "Payment Failed",
+      subtitle: "Something went wrong",
+      message: "We weren't able to process your payment. Your cart is saved — please try again or contact us if the issue persists.",
+      tryAgain: "Try Again",
+      backToHome: "Back to Home",
+    },
+  },
   menuItems: {
     item1name: "Heritage Sourdough Loaf",
     item1desc: "A long-fermented sourdough made with 100-year-old starter and stoneground whole wheat. Deep crust, open crumb, complex tang.",
