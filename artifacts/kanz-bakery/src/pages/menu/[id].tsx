@@ -19,13 +19,14 @@ import { format } from "date-fns";
 import { ArrowLeft, Minus, Plus, ShoppingBag, Loader2, Info } from "lucide-react";
 import { Link } from "wouter";
 import { useTranslation } from "react-i18next";
+import { getMenuItemText } from "@/hooks/useMenuItemText";
 
 export default function MenuItemDetail() {
   const params = useParams();
   const id = parseInt(params.id || "0");
   const queryClient = useQueryClient();
   const { addItem } = useCart();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   
   const [quantity, setQuantity] = useState(1);
   const [ratingDraft, setRatingDraft] = useState({ stars: 5, reviewerName: "", comment: "" });
@@ -61,14 +62,16 @@ export default function MenuItemDetail() {
     );
   }
 
+  const { name: itemName, description: itemDesc } = getMenuItemText(item, t, i18n);
+
   const handleAddToCart = () => {
     addItem({
       menuItemId: item.id,
-      name: item.name,
+      name: itemName,
       price: item.price,
       imageUrl: item.imageUrl,
     }, quantity);
-    toast.success(t("item.addedToCart", { qty: quantity, name: item.name }));
+    toast.success(t("item.addedToCart", { qty: quantity, name: itemName }));
     setQuantity(1);
   };
 
@@ -115,7 +118,7 @@ export default function MenuItemDetail() {
             {item.imageUrl ? (
               <img 
                 src={item.imageUrl} 
-                alt={item.name}
+                alt={itemName}
                 className="w-full h-full object-cover"
               />
             ) : (
@@ -142,7 +145,7 @@ export default function MenuItemDetail() {
             </div>
             
             <h1 className="font-serif text-4xl lg:text-5xl font-bold text-foreground mb-4">
-              {item.name}
+              {itemName}
             </h1>
             
             <div className="flex items-center gap-4 mb-6">
@@ -160,7 +163,7 @@ export default function MenuItemDetail() {
             </div>
             
             <p className="text-lg text-muted-foreground leading-relaxed mb-8">
-              {item.description}
+              {itemDesc}
             </p>
 
             {item.allergens && (

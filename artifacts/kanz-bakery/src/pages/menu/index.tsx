@@ -11,12 +11,13 @@ import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingBag, Filter, Loader2, Croissant } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { getMenuItemText } from "@/hooks/useMenuItemText";
 
 export default function Menu() {
   const searchString = useSearch();
   const searchParams = new URLSearchParams(searchString);
   const categoryParam = searchParams.get("category");
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   
   const [activeCategory, setActiveCategory] = useState<number | null>(
     categoryParam ? parseInt(categoryParam) : null
@@ -104,7 +105,9 @@ export default function Menu() {
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
             >
               <AnimatePresence>
-                {menuItems.map((item) => (
+                {menuItems.map((item) => {
+                  const { name: itemName, description: itemDesc } = getMenuItemText(item, t, i18n);
+                  return (
                   <motion.div
                     key={item.id}
                     layout
@@ -119,7 +122,7 @@ export default function Menu() {
                           {item.imageUrl ? (
                             <img 
                               src={item.imageUrl} 
-                              alt={item.name}
+                              alt={itemName}
                               className="object-cover w-full h-full group-hover:scale-110 transition-transform duration-500"
                             />
                           ) : (
@@ -141,7 +144,7 @@ export default function Menu() {
                         <CardContent className="p-5 flex flex-col flex-1">
                           <div className="flex justify-between items-start gap-4 mb-2">
                             <h3 className="font-serif font-bold text-lg leading-tight group-hover:text-primary transition-colors">
-                              {item.name}
+                              {itemName}
                             </h3>
                             <span className="font-bold text-primary shrink-0">
                               {formatCurrency(item.price)}
@@ -160,7 +163,7 @@ export default function Menu() {
                           </div>
                           
                           <p className="text-muted-foreground text-sm line-clamp-2 mb-6 flex-1">
-                            {item.description}
+                            {itemDesc}
                           </p>
                           
                           <Button 
@@ -176,7 +179,8 @@ export default function Menu() {
                       </Card>
                     </Link>
                   </motion.div>
-                ))}
+                  );
+                })}
               </AnimatePresence>
             </motion.div>
           ) : (
