@@ -13,6 +13,7 @@ import { ArrowRight, Croissant, ShoppingBag } from "lucide-react";
 import { useCart } from "@/context/cart-context";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 
 const categoryImages: Record<string, string> = {
   bread: breadImage,
@@ -24,6 +25,7 @@ export default function Home() {
   const { data: featuredItems, isLoading: itemsLoading } = useGetFeaturedItems();
   const { data: categories, isLoading: categoriesLoading } = useGetMenuSummary();
   const { addItem } = useCart();
+  const { t } = useTranslation();
 
   const handleAddToCart = (item: any) => {
     addItem({
@@ -32,7 +34,7 @@ export default function Home() {
       price: item.price,
       imageUrl: item.imageUrl,
     });
-    toast.success(`Added ${item.name} to cart`);
+    toast.success(`${t("home.addToCart")}: ${item.name}`);
   };
 
   return (
@@ -42,7 +44,7 @@ export default function Home() {
         <div className="absolute inset-0 z-0">
           <img 
             src={heroImage} 
-            alt="Warm bakery interior" 
+            alt={t("home.altHero")} 
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-black/40"></div>
@@ -55,20 +57,20 @@ export default function Home() {
             transition={{ duration: 0.8, ease: "easeOut" }}
           >
             <span className="inline-block py-1 px-3 rounded-full border border-white/30 backdrop-blur-sm text-sm font-medium tracking-widest uppercase mb-6">
-              Est. 1994
+              {t("home.estYear")}
             </span>
             <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl font-bold mb-6 drop-shadow-lg leading-tight">
-              Baked with <br/><span className="text-primary italic">Heritage</span> & Love
+              {t("home.heroTitle")} <br/><span className="text-primary italic">{t("home.heroTitleHighlight")}</span> {t("home.heroTitleEnd")}
             </h1>
             <p className="text-lg md:text-xl max-w-2xl mx-auto mb-10 text-white/90 drop-shadow">
-              Step into warmth. We craft artisanal breads and delicate pastries using generations-old recipes and local ingredients.
+              {t("home.heroSubtitle")}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <Button size="lg" className="text-base h-14 px-8 rounded-full" asChild>
-                <Link href="/menu">Explore Our Menu</Link>
+                <Link href="/menu">{t("home.exploreMenu")}</Link>
               </Button>
               <Button size="lg" variant="outline" className="text-base h-14 px-8 rounded-full border-white/50 text-white hover:bg-white/10 bg-transparent backdrop-blur-sm" asChild>
-                <Link href="/order">Order Catering</Link>
+                <Link href="/order">{t("home.orderCatering")}</Link>
               </Button>
             </div>
           </motion.div>
@@ -80,12 +82,12 @@ export default function Home() {
         <div className="container mx-auto px-4 md:px-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
             <div className="max-w-xl">
-              <h2 className="font-serif text-4xl font-bold text-foreground mb-4">Our Craft</h2>
-              <p className="text-muted-foreground text-lg">Every morning, our bakers wake before dawn to prepare the day's fresh selections. Discover what we've made for you.</p>
+              <h2 className="font-serif text-4xl font-bold text-foreground mb-4">{t("home.ourCraft")}</h2>
+              <p className="text-muted-foreground text-lg">{t("home.ourCraftSubtitle")}</p>
             </div>
             <Button variant="ghost" className="group text-primary hover:text-primary/80 hover:bg-primary/10 self-start md:self-end" asChild>
               <Link href="/menu">
-                View full menu <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                {t("home.viewFullMenu")} <ArrowRight className="ms-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </Link>
             </Button>
           </div>
@@ -112,15 +114,14 @@ export default function Home() {
                       src={categoryImages[category.slug] || heroImage} 
                       alt={category.name}
                       onError={(e) => {
-                        // Fallback if image doesn't exist yet
                         (e.target as HTMLImageElement).src = heroImage;
                       }}
                       className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                     />
-                    <div className="absolute bottom-0 left-0 right-0 p-8 z-20 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
+                    <div className="absolute bottom-0 start-0 end-0 p-8 z-20 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
                       <h3 className="font-serif text-3xl font-bold text-white mb-2">{category.name}</h3>
                       <p className="text-white/80 font-medium flex items-center gap-2">
-                        {category.itemCount} items
+                        {t("home.items", { count: category.itemCount })}
                         <ArrowRight className="h-4 w-4 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
                       </p>
                     </div>
@@ -136,8 +137,8 @@ export default function Home() {
       <section className="py-24 bg-card border-y border-border">
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 className="font-serif text-4xl font-bold text-foreground mb-4">Neighborhood Favorites</h2>
-            <p className="text-muted-foreground text-lg">The items our community comes back for time and time again.</p>
+            <h2 className="font-serif text-4xl font-bold text-foreground mb-4">{t("home.neighborhoodFavorites")}</h2>
+            <p className="text-muted-foreground text-lg">{t("home.neighborhoodSubtitle")}</p>
           </div>
 
           {itemsLoading ? (
@@ -200,7 +201,7 @@ export default function Home() {
                         className="w-full rounded-full"
                         variant="secondary"
                       >
-                        <ShoppingBag className="w-4 h-4 mr-2" /> Add to Cart
+                        <ShoppingBag className="w-4 h-4 me-2" /> {t("home.addToCart")}
                       </Button>
                     </CardContent>
                   </Card>
@@ -225,7 +226,7 @@ export default function Home() {
               >
                 <img 
                   src={bakerImage} 
-                  alt="Our baker preparing fresh dough" 
+                  alt={t("home.altBaker")} 
                   className="w-full h-full object-cover"
                 />
               </motion.div>
@@ -240,16 +241,16 @@ export default function Home() {
                 transition={{ duration: 0.8, delay: 0.2 }}
               >
                 <h2 className="font-serif text-4xl md:text-5xl font-bold text-foreground mb-6">
-                  Three generations of <br/>warmth & flour.
+                  {t("home.threeGenerations")}
                 </h2>
                 <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
-                  What started as a tiny storefront in 1994 has become the neighborhood's gathering place. We still use the same sourdough starter my grandfather brought over, feeding it daily with the same care.
+                  {t("home.threeGenerationsText1")}
                 </p>
                 <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-                  No shortcuts, no artificial preserves. Just flour, water, time, and an obsession with the perfect crust.
+                  {t("home.threeGenerationsText2")}
                 </p>
                 <Button size="lg" className="rounded-full px-8" asChild>
-                  <Link href="/about">Read Our Story</Link>
+                  <Link href="/about">{t("home.readOurStory")}</Link>
                 </Button>
               </motion.div>
             </div>

@@ -1,15 +1,20 @@
 import { Link, useLocation } from "wouter";
 import { useCart } from "@/context/cart-context";
-import { ShoppingBag, Menu, X, Croissant } from "lucide-react";
+import { ShoppingBag, Menu, X, Croissant, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
+import { LANGUAGES, type LangCode } from "@/i18n";
 
 export function Navbar() {
   const [location] = useLocation();
   const { itemCount } = useCart();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const langMenuRef = useRef<HTMLDivElement>(null);
+  const { t, i18n } = useTranslation();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -22,6 +27,24 @@ export function Navbar() {
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [location]);
+
+  // Close lang menu on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
+        setLangMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  const currentLang = LANGUAGES.find((l) => l.code === i18n.language) ?? LANGUAGES[0];
+
+  const handleLangChange = (code: LangCode) => {
+    i18n.changeLanguage(code);
+    setLangMenuOpen(false);
+  };
 
   return (
     <header
@@ -49,7 +72,7 @@ export function Navbar() {
               location === "/" ? "text-primary" : "text-foreground/80"
             )}
           >
-            Home
+            {t("nav.home")}
           </Link>
           <Link
             href="/menu"
@@ -58,7 +81,7 @@ export function Navbar() {
               location.startsWith("/menu") ? "text-primary" : "text-foreground/80"
             )}
           >
-            Menu
+            {t("nav.menu")}
           </Link>
           <Link
             href="/about"
@@ -67,7 +90,7 @@ export function Navbar() {
               location === "/about" ? "text-primary" : "text-foreground/80"
             )}
           >
-            Our Story
+            {t("nav.ourStory")}
           </Link>
           <Link
             href="/order"
@@ -76,11 +99,50 @@ export function Navbar() {
               location === "/order" ? "text-primary" : "text-foreground/80"
             )}
           >
-            Catering
+            {t("nav.catering")}
           </Link>
         </nav>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
+          {/* Language Switcher */}
+          <div className="relative" ref={langMenuRef}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className={cn(
+                "flex items-center gap-1.5 px-2 h-9 text-foreground/80 hover:text-primary",
+                isScrolled ? "" : "text-white hover:text-white/80"
+              )}
+              onClick={() => setLangMenuOpen((v) => !v)}
+              aria-label="Change language"
+            >
+              <Globe className="h-4 w-4 shrink-0" />
+              <span className="text-xs font-semibold uppercase tracking-wide hidden sm:inline">
+                {currentLang.code}
+              </span>
+            </Button>
+
+            {langMenuOpen && (
+              <div className="absolute end-0 top-full mt-2 w-40 bg-background border border-border rounded-xl shadow-xl overflow-hidden z-50 py-1 animate-in fade-in slide-in-from-top-2 duration-150">
+                {LANGUAGES.map((lang) => (
+                  <button
+                    key={lang.code}
+                    onClick={() => handleLangChange(lang.code)}
+                    className={cn(
+                      "w-full text-start px-4 py-2.5 text-sm transition-colors hover:bg-primary/10 hover:text-primary flex items-center justify-between",
+                      i18n.language === lang.code ? "text-primary font-semibold bg-primary/5" : "text-foreground"
+                    )}
+                  >
+                    {lang.label}
+                    {i18n.language === lang.code && (
+                      <span className="w-2 h-2 rounded-full bg-primary inline-block" />
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
           <Link
             href="/cart"
             className="relative flex items-center justify-center p-2 text-foreground/80 hover:text-primary transition-colors"
@@ -88,7 +150,7 @@ export function Navbar() {
           >
             <ShoppingBag className="h-6 w-6" />
             {itemCount > 0 && (
-              <span className="absolute top-1 right-0 inline-flex items-center justify-center w-5 h-5 text-[10px] font-bold text-white bg-primary rounded-full border-2 border-background">
+              <span className="absolute top-1 end-0 inline-flex items-center justify-center w-5 h-5 text-[10px] font-bold text-white bg-primary rounded-full border-2 border-background">
                 {itemCount}
               </span>
             )}
@@ -120,7 +182,7 @@ export function Navbar() {
                 location === "/" ? "bg-muted text-primary" : "text-foreground"
               )}
             >
-              Home
+              {t("nav.home")}
             </Link>
             <Link
               href="/menu"
@@ -129,7 +191,7 @@ export function Navbar() {
                 location.startsWith("/menu") ? "bg-muted text-primary" : "text-foreground"
               )}
             >
-              Menu
+              {t("nav.menu")}
             </Link>
             <Link
               href="/about"
@@ -138,7 +200,7 @@ export function Navbar() {
                 location === "/about" ? "bg-muted text-primary" : "text-foreground"
               )}
             >
-              Our Story
+              {t("nav.ourStory")}
             </Link>
             <Link
               href="/order"
@@ -147,8 +209,29 @@ export function Navbar() {
                 location === "/order" ? "bg-muted text-primary" : "text-foreground"
               )}
             >
-              Catering & Orders
+              {t("nav.cateringOrders")}
             </Link>
+
+            {/* Mobile Language Switcher */}
+            <div className="border-t border-border pt-4 mt-2">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide px-2 mb-2">Language</p>
+              <div className="flex flex-wrap gap-2">
+                {LANGUAGES.map((lang) => (
+                  <button
+                    key={lang.code}
+                    onClick={() => { handleLangChange(lang.code); setMobileMenuOpen(false); }}
+                    className={cn(
+                      "px-3 py-1.5 rounded-full text-sm font-medium transition-colors border",
+                      i18n.language === lang.code
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-background text-foreground border-border hover:border-primary/50"
+                    )}
+                  >
+                    {lang.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </nav>
         </div>
       )}

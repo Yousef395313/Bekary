@@ -1,7 +1,10 @@
 import { motion } from "framer-motion";
 import bakerImage from "@assets/generated_images/about-baker.jpg";
+import { useTranslation } from "react-i18next";
 
 export default function About() {
+  const { t } = useTranslation();
+
   return (
     <div className="flex flex-col min-h-screen bg-background">
       {/* Hero Header */}
@@ -12,7 +15,7 @@ export default function About() {
             animate={{ opacity: 1, y: 0 }}
             className="font-serif text-5xl md:text-6xl font-bold mb-6 text-foreground"
           >
-            The Heart of <br className="hidden md:block"/> Our Bakery
+            {t("about.heroTitle")}
           </motion.h1>
           <motion.p 
             initial={{ opacity: 0, y: 20 }}
@@ -20,7 +23,7 @@ export default function About() {
             transition={{ delay: 0.1 }}
             className="text-xl text-muted-foreground leading-relaxed"
           >
-            We believe that good bread is more than sustenance—it's memory, tradition, and the center of the table.
+            {t("about.heroSubtitle")}
           </motion.p>
         </div>
       </section>
@@ -35,14 +38,10 @@ export default function About() {
               viewport={{ once: true }}
               className="order-2 md:order-1"
             >
-              <h2 className="font-serif text-4xl font-bold mb-6">Our Heritage</h2>
+              <h2 className="font-serif text-4xl font-bold mb-6">{t("about.ourHeritage")}</h2>
               <div className="space-y-6 text-lg text-muted-foreground">
-                <p>
-                  Kanz Bakery opened its doors in 1994, but our story really begins three generations ago in a small village kitchen. The sourdough starter we use today is the very same one cultivated by our founder's grandfather.
-                </p>
-                <p>
-                  We are stubbornly traditional. We don't use commercial yeast in our rustic loaves, opting instead for a slow, 48-hour fermentation process that develops complex flavors and the perfect, blistered crust.
-                </p>
+                <p>{t("about.heritageText1")}</p>
+                <p>{t("about.heritageText2")}</p>
               </div>
             </motion.div>
             <motion.div 
@@ -63,8 +62,8 @@ export default function About() {
               className="rounded-2xl overflow-hidden shadow-xl aspect-square bg-muted flex items-center justify-center"
             >
               <div className="text-center p-8">
-                <h3 className="font-serif text-2xl text-muted-foreground/50 mb-2">Since 1994</h3>
-                <p className="text-sm font-medium tracking-widest uppercase text-muted-foreground/40">Handcrafted Daily</p>
+                <h3 className="font-serif text-2xl text-muted-foreground/50 mb-2">{t("about.since1994")}</h3>
+                <p className="text-sm font-medium tracking-widest uppercase text-muted-foreground/40">{t("about.handcraftedDaily")}</p>
               </div>
             </motion.div>
             <motion.div 
@@ -72,19 +71,19 @@ export default function About() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
             >
-              <h2 className="font-serif text-4xl font-bold mb-6">Our Values</h2>
+              <h2 className="font-serif text-4xl font-bold mb-6">{t("about.ourValues")}</h2>
               <ul className="space-y-8">
                 <li>
-                  <h3 className="text-2xl font-serif font-bold text-primary mb-2">Time is an Ingredient</h3>
-                  <p className="text-lg text-muted-foreground">Great bread cannot be rushed. We honor the time it takes for dough to rise and flavors to build.</p>
+                  <h3 className="text-2xl font-serif font-bold text-primary mb-2">{t("about.timeIngredient")}</h3>
+                  <p className="text-lg text-muted-foreground">{t("about.timeIngredientText")}</p>
                 </li>
                 <li>
-                  <h3 className="text-2xl font-serif font-bold text-primary mb-2">Community First</h3>
-                  <p className="text-lg text-muted-foreground">We aren't just selling pastries; we're feeding our neighbors. This bakery belongs to the community.</p>
+                  <h3 className="text-2xl font-serif font-bold text-primary mb-2">{t("about.communityFirst")}</h3>
+                  <p className="text-lg text-muted-foreground">{t("about.communityFirstText")}</p>
                 </li>
                 <li>
-                  <h3 className="text-2xl font-serif font-bold text-primary mb-2">Local & Honest</h3>
-                  <p className="text-lg text-muted-foreground">We partner with local millers and farmers. No unpronounceable ingredients, ever.</p>
+                  <h3 className="text-2xl font-serif font-bold text-primary mb-2">{t("about.localHonest")}</h3>
+                  <p className="text-lg text-muted-foreground">{t("about.localHonestText")}</p>
                 </li>
               </ul>
             </motion.div>

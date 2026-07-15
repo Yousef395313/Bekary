@@ -10,11 +10,13 @@ import { useCart } from "@/context/cart-context";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingBag, Filter, Loader2, Croissant } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export default function Menu() {
   const searchString = useSearch();
   const searchParams = new URLSearchParams(searchString);
   const categoryParam = searchParams.get("category");
+  const { t } = useTranslation();
   
   const [activeCategory, setActiveCategory] = useState<number | null>(
     categoryParam ? parseInt(categoryParam) : null
@@ -22,7 +24,6 @@ export default function Menu() {
 
   const { data: categories, isLoading: categoriesLoading } = useListCategories();
   
-  // Use useMemo to avoid passing a new object reference every render
   const queryParams = useMemo(() => ({
     categoryId: activeCategory || undefined
   }), [activeCategory]);
@@ -31,14 +32,14 @@ export default function Menu() {
   const { addItem } = useCart();
 
   const handleAddToCart = (e: React.MouseEvent, item: any) => {
-    e.preventDefault(); // Prevent navigating to detail page
+    e.preventDefault();
     addItem({
       menuItemId: item.id,
       name: item.name,
       price: item.price,
       imageUrl: item.imageUrl,
     });
-    toast.success(`Added ${item.name} to cart`);
+    toast.success(`${t("menu.addToCart")}: ${item.name}`);
   };
 
   return (
@@ -46,9 +47,9 @@ export default function Menu() {
       {/* Menu Header */}
       <section className="bg-card py-16 md:py-24 border-b border-border">
         <div className="container mx-auto px-4 md:px-6 text-center">
-          <h1 className="font-serif text-4xl md:text-6xl font-bold mb-6 text-foreground">Our Menu</h1>
+          <h1 className="font-serif text-4xl md:text-6xl font-bold mb-6 text-foreground">{t("menu.title")}</h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Baked fresh every morning. Browse our selection of artisanal breads, delicate pastries, and custom cakes.
+            {t("menu.subtitle")}
           </p>
         </div>
       </section>
@@ -58,7 +59,7 @@ export default function Menu() {
         <div className="w-full md:w-64 shrink-0">
           <div className="sticky top-24">
             <h3 className="font-serif text-xl font-bold mb-4 flex items-center gap-2">
-              <Filter className="h-5 w-5 text-primary" /> Categories
+              <Filter className="h-5 w-5 text-primary" /> {t("menu.categories")}
             </h3>
             
             {categoriesLoading ? (
@@ -74,7 +75,7 @@ export default function Menu() {
                   className={`justify-start whitespace-nowrap rounded-full md:rounded-md ${activeCategory === null ? "" : "hover:bg-primary/10"}`}
                   onClick={() => setActiveCategory(null)}
                 >
-                  All Items
+                  {t("menu.allItems")}
                 </Button>
                 {categories?.map((category) => (
                   <Button
@@ -128,12 +129,12 @@ export default function Menu() {
                           )}
                           {!item.isAvailable && (
                             <div className="absolute inset-0 bg-background/60 backdrop-blur-sm flex items-center justify-center">
-                              <Badge variant="secondary" className="text-sm px-3 py-1 font-bold">Sold Out Today</Badge>
+                              <Badge variant="secondary" className="text-sm px-3 py-1 font-bold">{t("menu.soldOut")}</Badge>
                             </div>
                           )}
                           {item.isFeatured && item.isAvailable && (
-                            <div className="absolute top-3 right-3">
-                              <Badge className="bg-primary text-white border-none shadow-md">Featured</Badge>
+                            <div className="absolute top-3 end-3">
+                              <Badge className="bg-primary text-white border-none shadow-md">{t("menu.featured")}</Badge>
                             </div>
                           )}
                         </div>
@@ -154,7 +155,7 @@ export default function Menu() {
                                 <span>({item.ratingCount})</span>
                               </div>
                             ) : (
-                              <div className="text-sm text-muted-foreground">No ratings yet</div>
+                              <div className="text-sm text-muted-foreground">{t("menu.noRatingsYet")}</div>
                             )}
                           </div>
                           
@@ -168,8 +169,8 @@ export default function Menu() {
                             className="w-full rounded-full"
                             variant={item.isAvailable ? "secondary" : "outline"}
                           >
-                            <ShoppingBag className="w-4 h-4 mr-2" /> 
-                            {item.isAvailable ? "Add to Cart" : "Unavailable"}
+                            <ShoppingBag className="w-4 h-4 me-2" /> 
+                            {item.isAvailable ? t("menu.addToCart") : t("menu.unavailable")}
                           </Button>
                         </CardContent>
                       </Card>
@@ -181,14 +182,14 @@ export default function Menu() {
           ) : (
             <div className="text-center py-32 bg-card rounded-2xl border border-border border-dashed">
               <Croissant className="h-16 w-16 mx-auto text-muted-foreground/30 mb-4" />
-              <h3 className="font-serif text-2xl font-bold mb-2">No items found</h3>
-              <p className="text-muted-foreground">We couldn't find any menu items in this category.</p>
+              <h3 className="font-serif text-2xl font-bold mb-2">{t("menu.noItemsFound")}</h3>
+              <p className="text-muted-foreground">{t("menu.noItemsSubtitle")}</p>
               <Button 
                 variant="outline" 
                 className="mt-6"
                 onClick={() => setActiveCategory(null)}
               >
-                Clear Filters
+                {t("menu.clearFilters")}
               </Button>
             </div>
           )}

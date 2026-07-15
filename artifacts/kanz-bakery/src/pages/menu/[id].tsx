@@ -18,12 +18,14 @@ import { useState } from "react";
 import { format } from "date-fns";
 import { ArrowLeft, Minus, Plus, ShoppingBag, Loader2, Info } from "lucide-react";
 import { Link } from "wouter";
+import { useTranslation } from "react-i18next";
 
 export default function MenuItemDetail() {
   const params = useParams();
   const id = parseInt(params.id || "0");
   const queryClient = useQueryClient();
   const { addItem } = useCart();
+  const { t } = useTranslation();
   
   const [quantity, setQuantity] = useState(1);
   const [ratingDraft, setRatingDraft] = useState({ stars: 5, reviewerName: "", comment: "" });
@@ -50,10 +52,10 @@ export default function MenuItemDetail() {
   if (itemError || !item) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4 text-center">
-        <h2 className="font-serif text-3xl font-bold mb-4">Item Not Found</h2>
-        <p className="text-muted-foreground mb-8">We couldn't find the pastry you're looking for.</p>
+        <h2 className="font-serif text-3xl font-bold mb-4">{t("item.notFound")}</h2>
+        <p className="text-muted-foreground mb-8">{t("item.notFoundText")}</p>
         <Button asChild>
-          <Link href="/menu">Back to Menu</Link>
+          <Link href="/menu">{t("item.backToMenuBtn")}</Link>
         </Button>
       </div>
     );
@@ -66,7 +68,7 @@ export default function MenuItemDetail() {
       price: item.price,
       imageUrl: item.imageUrl,
     }, quantity);
-    toast.success(`Added ${quantity} ${item.name} to cart`);
+    toast.success(t("item.addedToCart", { qty: quantity, name: item.name }));
     setQuantity(1);
   };
 
@@ -83,14 +85,13 @@ export default function MenuItemDetail() {
       }
     }, {
       onSuccess: () => {
-        toast.success("Review submitted successfully!");
+        toast.success(t("item.reviewSuccess"));
         setRatingDraft({ stars: 5, reviewerName: "", comment: "" });
-        // Invalidate both the item (for average rating) and the ratings list
         queryClient.invalidateQueries({ queryKey: getListMenuItemRatingsQueryKey(item.id) });
         queryClient.invalidateQueries({ queryKey: getGetMenuItemQueryKey(item.id) });
       },
       onError: () => {
-        toast.error("Failed to submit review. Please try again.");
+        toast.error(t("item.reviewError"));
       },
       onSettled: () => {
         setIsSubmittingReview(false);
@@ -103,7 +104,7 @@ export default function MenuItemDetail() {
       {/* Breadcrumb / Back */}
       <div className="container mx-auto px-4 md:px-6 py-6">
         <Link href="/menu" className="inline-flex items-center text-muted-foreground hover:text-primary transition-colors text-sm font-medium">
-          <ArrowLeft className="h-4 w-4 mr-2" /> Back to Menu
+          <ArrowLeft className="h-4 w-4 me-2" /> {t("item.backToMenu")}
         </Link>
       </div>
 
@@ -119,12 +120,12 @@ export default function MenuItemDetail() {
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center">
-                <span className="text-muted-foreground">No image available</span>
+                <span className="text-muted-foreground">{t("item.noImageAvailable")}</span>
               </div>
             )}
             {!item.isAvailable && (
               <div className="absolute inset-0 bg-background/60 backdrop-blur-md flex items-center justify-center">
-                <h3 className="font-serif text-3xl font-bold text-foreground">Sold Out Today</h3>
+                <h3 className="font-serif text-3xl font-bold text-foreground">{t("item.soldOutToday")}</h3>
               </div>
             )}
           </div>
@@ -136,7 +137,7 @@ export default function MenuItemDetail() {
                 {item.categoryName}
               </Badge>
               {item.isFeatured && (
-                <Badge className="bg-amber-500 text-white border-none">Featured</Badge>
+                <Badge className="bg-amber-500 text-white border-none">{t("menu.featured")}</Badge>
               )}
             </div>
             
@@ -149,10 +150,10 @@ export default function MenuItemDetail() {
                 {formatCurrency(item.price)}
               </span>
               {item.averageRating && (
-                <div className="flex items-center gap-2 border-l border-border pl-4">
+                <div className="flex items-center gap-2 border-s border-border ps-4">
                   <StarRating rating={item.averageRating} size={20} />
                   <span className="text-muted-foreground font-medium">
-                    {item.averageRating.toFixed(1)} ({item.ratingCount} reviews)
+                    {item.averageRating.toFixed(1)} {t("item.reviews", { count: item.ratingCount })}
                   </span>
                 </div>
               )}
@@ -166,7 +167,7 @@ export default function MenuItemDetail() {
               <div className="bg-secondary/20 p-4 rounded-xl mb-8 flex items-start gap-3">
                 <Info className="h-5 w-5 text-secondary shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="font-bold text-foreground text-sm mb-1">Allergen Information</h4>
+                  <h4 className="font-bold text-foreground text-sm mb-1">{t("item.allergenInfo")}</h4>
                   <p className="text-sm text-muted-foreground">{item.allergens}</p>
                 </div>
               </div>
@@ -174,7 +175,7 @@ export default function MenuItemDetail() {
 
             <div className="bg-card border border-border p-6 rounded-2xl shadow-sm mb-8">
               <div className="flex items-center gap-6 mb-6">
-                <div className="font-medium text-foreground">Quantity</div>
+                <div className="font-medium text-foreground">{t("item.quantity")}</div>
                 <div className="flex items-center gap-3 bg-secondary/10 rounded-full p-1 border border-border">
                   <Button 
                     variant="ghost" 
@@ -200,7 +201,7 @@ export default function MenuItemDetail() {
 
               {item.minOrderQty && item.minOrderQty > 1 && (
                 <p className="text-sm text-amber-600 font-medium mb-4">
-                  * Minimum order quantity is {item.minOrderQty} for this item.
+                  {t("item.minOrderQty", { qty: item.minOrderQty })}
                 </p>
               )}
 
@@ -210,8 +211,10 @@ export default function MenuItemDetail() {
                 onClick={handleAddToCart}
                 disabled={!item.isAvailable || (item.minOrderQty !== undefined && quantity < item.minOrderQty)}
               >
-                <ShoppingBag className="mr-2 h-5 w-5" /> 
-                {item.isAvailable ? `Add to Cart - ${formatCurrency(item.price * quantity)}` : "Currently Unavailable"}
+                <ShoppingBag className="me-2 h-5 w-5" /> 
+                {item.isAvailable
+                  ? t("item.addToCartPrice", { price: formatCurrency(item.price * quantity) })
+                  : t("item.currentlyUnavailable")}
               </Button>
             </div>
           </div>
@@ -219,17 +222,17 @@ export default function MenuItemDetail() {
 
         {/* Reviews Section */}
         <div className="mt-24 max-w-4xl mx-auto">
-          <h2 className="font-serif text-3xl font-bold mb-10 text-center border-b border-border pb-6">Customer Reviews</h2>
+          <h2 className="font-serif text-3xl font-bold mb-10 text-center border-b border-border pb-6">{t("item.customerReviews")}</h2>
           
           <div className="grid md:grid-cols-5 gap-12">
             {/* Review Form */}
             <div className="md:col-span-2">
               <Card className="bg-card border-border/60 shadow-sm sticky top-24">
                 <CardContent className="p-6">
-                  <h3 className="font-serif text-xl font-bold mb-4">Leave a Review</h3>
+                  <h3 className="font-serif text-xl font-bold mb-4">{t("item.leaveReview")}</h3>
                   <form onSubmit={handleReviewSubmit} className="space-y-4">
                     <div>
-                      <label className="block text-sm font-medium mb-2 text-foreground">Rating</label>
+                      <label className="block text-sm font-medium mb-2 text-foreground">{t("item.rating")}</label>
                       <StarRating 
                         rating={ratingDraft.stars} 
                         interactive 
@@ -238,22 +241,22 @@ export default function MenuItemDetail() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium mb-2 text-foreground">Name (Optional)</label>
+                      <label className="block text-sm font-medium mb-2 text-foreground">{t("item.nameOptional")}</label>
                       <input 
                         type="text" 
                         value={ratingDraft.reviewerName}
                         onChange={(e) => setRatingDraft({...ratingDraft, reviewerName: e.target.value})}
                         className="w-full bg-background border border-input rounded-md h-10 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                        placeholder="Your name"
+                        placeholder={t("item.namePlaceholder")}
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium mb-2 text-foreground">Review</label>
+                      <label className="block text-sm font-medium mb-2 text-foreground">{t("item.review")}</label>
                       <textarea 
                         value={ratingDraft.comment}
                         onChange={(e) => setRatingDraft({...ratingDraft, comment: e.target.value})}
                         className="w-full bg-background border border-input rounded-md p-3 text-sm min-h-[100px] resize-y focus:outline-none focus:ring-2 focus:ring-primary"
-                        placeholder="What did you think of it?"
+                        placeholder={t("item.reviewPlaceholder")}
                       />
                     </div>
                     <Button 
@@ -261,7 +264,7 @@ export default function MenuItemDetail() {
                       className="w-full"
                       disabled={isSubmittingReview}
                     >
-                      {isSubmittingReview ? "Submitting..." : "Submit Review"}
+                      {isSubmittingReview ? t("item.submitting") : t("item.submitReview")}
                     </Button>
                   </form>
                 </CardContent>
@@ -283,7 +286,7 @@ export default function MenuItemDetail() {
                       <div className="flex justify-between items-start mb-2">
                         <div>
                           <span className="font-bold text-foreground block mb-1">
-                            {rating.reviewerName || "Anonymous"}
+                            {rating.reviewerName || t("item.anonymous")}
                           </span>
                           <StarRating rating={rating.stars} size={14} />
                         </div>
@@ -301,7 +304,7 @@ export default function MenuItemDetail() {
                 </div>
               ) : (
                 <div className="text-center py-12 bg-secondary/10 rounded-2xl border border-border border-dashed">
-                  <p className="text-muted-foreground">No reviews yet. Be the first to try it!</p>
+                  <p className="text-muted-foreground">{t("item.noReviewsYet")}</p>
                 </div>
               )}
             </div>

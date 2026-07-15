@@ -1,7 +1,10 @@
 import { Link } from "wouter";
 import { Croissant, Instagram, Facebook, Twitter, MapPin, Clock, Phone } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export function Footer() {
+  const { t } = useTranslation();
+
   return (
     <footer className="bg-secondary text-secondary-foreground pt-16 pb-8">
       <div className="container mx-auto px-4 md:px-6">
@@ -14,7 +17,7 @@ export function Footer() {
               </span>
             </Link>
             <p className="text-secondary-foreground/80 leading-relaxed mb-6 font-sans text-sm md:text-base">
-              Handcrafted artisan breads and pastries, baked fresh daily with heritage recipes and abundant love.
+              {t("footer.tagline")}
             </p>
             <div className="flex items-center gap-4">
               <a href="#" className="p-2 bg-white/10 rounded-full hover:bg-primary transition-colors text-white">
@@ -30,25 +33,25 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="font-serif text-xl mb-6 text-white">Explore</h3>
+            <h3 className="font-serif text-xl mb-6 text-white">{t("footer.explore")}</h3>
             <ul className="space-y-4">
               <li>
-                <Link href="/" className="text-secondary-foreground/80 hover:text-white transition-colors">Home</Link>
+                <Link href="/" className="text-secondary-foreground/80 hover:text-white transition-colors">{t("footer.home")}</Link>
               </li>
               <li>
-                <Link href="/menu" className="text-secondary-foreground/80 hover:text-white transition-colors">Our Menu</Link>
+                <Link href="/menu" className="text-secondary-foreground/80 hover:text-white transition-colors">{t("footer.ourMenu")}</Link>
               </li>
               <li>
-                <Link href="/about" className="text-secondary-foreground/80 hover:text-white transition-colors">Our Story</Link>
+                <Link href="/about" className="text-secondary-foreground/80 hover:text-white transition-colors">{t("footer.ourStory")}</Link>
               </li>
               <li>
-                <Link href="/order" className="text-secondary-foreground/80 hover:text-white transition-colors">Catering</Link>
+                <Link href="/order" className="text-secondary-foreground/80 hover:text-white transition-colors">{t("footer.catering")}</Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="font-serif text-xl mb-6 text-white">Visit Us</h3>
+            <h3 className="font-serif text-xl mb-6 text-white">{t("footer.visitUs")}</h3>
             <ul className="space-y-4 text-secondary-foreground/80">
               <li className="flex items-start gap-3">
                 <MapPin className="h-5 w-5 shrink-0 text-primary" />
@@ -62,21 +65,21 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="font-serif text-xl mb-6 text-white">Hours</h3>
+            <h3 className="font-serif text-xl mb-6 text-white">{t("footer.hours")}</h3>
             <ul className="space-y-4 text-secondary-foreground/80">
               <li className="flex items-start gap-3">
                 <Clock className="h-5 w-5 shrink-0 text-primary" />
                 <div className="flex flex-col gap-1 w-full">
                   <div className="flex justify-between">
-                    <span>Mon - Fri</span>
+                    <span>{t("footer.monFri")}</span>
                     <span>7am - 6pm</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>Saturday</span>
+                    <span>{t("footer.saturday")}</span>
                     <span>8am - 5pm</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>Sunday</span>
+                    <span>{t("footer.sunday")}</span>
                     <span>8am - 2pm</span>
                   </div>
                 </div>
@@ -86,7 +89,7 @@ export function Footer() {
         </div>
 
         <div className="pt-8 border-t border-white/10 text-center text-secondary-foreground/60 text-sm">
-          <p>&copy; {new Date().getFullYear()} Kanz Bakery. All rights reserved.</p>
+          <p>{t("footer.copyright", { year: new Date().getFullYear() })}</p>
         </div>
       </div>
     </footer>
